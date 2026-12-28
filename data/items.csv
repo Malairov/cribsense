@@ -1,0 +1,151 @@
+item_id,name,category,unit_cost,supplier,lead_time_days,min_order_qty
+I001,Drill 1 mm HSS,Drills,42.82,Supplier A,6,25
+I002,Drill 2 mm HSS,Drills,66.86,Supplier B,12,50
+I003,Drill 3 mm HSS,Drills,92.73,Supplier C,8,5
+I004,Drill 4 mm HSS,Drills,75.10,Supplier D,17,25
+I005,Drill 5 mm HSS,Drills,43.89,Supplier E,13,5
+I006,Drill 6 mm HSS,Drills,88.19,Supplier F,13,10
+I007,Drill 7 mm HSS,Drills,78.52,Supplier G,18,25
+I008,Drill 8 mm HSS,Drills,23.13,Supplier H,14,20
+I009,Drill 9 mm HSS,Drills,7.94,Supplier A,6,20
+I010,Drill 10 mm HSS,Drills,60.74,Supplier B,19,50
+I011,Drill 11 mm HSS,Drills,34.97,Supplier C,7,25
+I012,Drill 12 mm HSS,Drills,85.06,Supplier D,6,50
+I013,Drill 13 mm HSS,Drills,20.10,Supplier E,16,25
+I014,Drill 14 mm HSS,Drills,6.07,Supplier F,11,20
+I015,Drill 15 mm HSS,Drills,65.52,Supplier G,14,5
+I016,Drill 16 mm HSS,Drills,91.98,Supplier H,20,25
+I017,Drill 17 mm HSS,Drills,36.45,Supplier A,11,10
+I018,Drill 18 mm HSS,Drills,19.62,Supplier B,6,20
+I019,Drill 19 mm HSS,Drills,46.24,Supplier C,12,5
+I020,Drill 20 mm HSS,Drills,64.29,Supplier D,10,10
+I021,Drill 21 mm HSS,Drills,79.44,Supplier E,20,20
+I022,Drill 22 mm HSS,Drills,31.05,Supplier F,15,25
+I023,Drill 23 mm HSS,Drills,76.84,Supplier G,18,50
+I024,Drill 24 mm HSS,Drills,28.81,Supplier H,19,10
+I025,Drill 25 mm HSS,Drills,15.00,Supplier A,9,25
+I026,Drill 26 mm HSS,Drills,2.68,Supplier B,19,5
+I027,Drill 27 mm HSS,Drills,63.83,Supplier C,18,25
+I028,Drill 28 mm HSS,Drills,74.61,Supplier D,13,25
+I029,Drill 29 mm HSS,Drills,54.89,Supplier E,14,20
+I030,Drill 30 mm HSS,Drills,12.65,Supplier F,5,5
+I031,End Mill 1 mm Carbide,End mills,45.81,Supplier G,12,25
+I032,End Mill 2 mm Carbide,End mills,73.14,Supplier H,19,20
+I033,End Mill 3 mm Carbide,End mills,53.48,Supplier A,14,25
+I034,End Mill 4 mm Carbide,End mills,30.27,Supplier B,6,20
+I035,End Mill 5 mm Carbide,End mills,42.61,Supplier C,15,5
+I036,End Mill 6 mm Carbide,End mills,39.99,Supplier D,21,10
+I037,End Mill 7 mm Carbide,End mills,23.76,Supplier E,21,50
+I038,End Mill 8 mm Carbide,End mills,28.17,Supplier F,18,5
+I039,End Mill 9 mm Carbide,End mills,63.56,Supplier G,20,10
+I040,End Mill 10 mm Carbide,End mills,74.90,Supplier H,7,20
+I041,End Mill 11 mm Carbide,End mills,39.79,Supplier A,21,25
+I042,End Mill 12 mm Carbide,End mills,17.53,Supplier B,12,50
+I043,End Mill 13 mm Carbide,End mills,10.37,Supplier C,10,5
+I044,End Mill 14 mm Carbide,End mills,44.95,Supplier D,18,25
+I045,End Mill 15 mm Carbide,End mills,48.60,Supplier E,17,5
+I046,End Mill 16 mm Carbide,End mills,66.76,Supplier F,20,5
+I047,End Mill 17 mm Carbide,End mills,37.43,Supplier G,13,20
+I048,End Mill 18 mm Carbide,End mills,60.62,Supplier H,9,10
+I049,End Mill 19 mm Carbide,End mills,10.15,Supplier A,15,10
+I050,End Mill 20 mm Carbide,End mills,91.46,Supplier B,10,5
+I051,End Mill 21 mm Carbide,End mills,67.07,Supplier C,11,50
+I052,End Mill 22 mm Carbide,End mills,92.13,Supplier D,12,10
+I053,End Mill 23 mm Carbide,End mills,68.67,Supplier E,9,25
+I054,End Mill 24 mm Carbide,End mills,27.32,Supplier F,18,20
+I055,End Mill 25 mm Carbide,End mills,85.94,Supplier G,6,5
+I056,End Mill 26 mm Carbide,End mills,20.82,Supplier H,7,20
+I057,End Mill 27 mm Carbide,End mills,55.87,Supplier A,17,10
+I058,End Mill 28 mm Carbide,End mills,81.67,Supplier B,14,5
+I059,End Mill 29 mm Carbide,End mills,68.91,Supplier C,5,25
+I060,End Mill 30 mm Carbide,End mills,60.34,Supplier D,16,20
+I061,Insert CNMG 120404,Inserts,62.44,Supplier E,7,20
+I062,Insert CNMG 120408,Inserts,40.67,Supplier F,15,5
+I063,Insert CNMG 120412,Inserts,47.94,Supplier G,18,5
+I064,Insert CNMG 160404,Inserts,15.44,Supplier H,8,10
+I065,Insert CNMG 160408,Inserts,56.65,Supplier A,16,5
+I066,Insert CNMG 160412,Inserts,88.04,Supplier B,18,5
+I067,Insert WNMG 120404,Inserts,34.26,Supplier C,21,20
+I068,Insert WNMG 120408,Inserts,4.12,Supplier D,15,20
+I069,Insert WNMG 120412,Inserts,46.85,Supplier E,7,50
+I070,Insert WNMG 160404,Inserts,9.69,Supplier F,12,25
+I071,Insert WNMG 160408,Inserts,47.64,Supplier G,9,20
+I072,Insert WNMG 160412,Inserts,55.17,Supplier H,12,50
+I073,Insert TNMG 120404,Inserts,26.83,Supplier A,14,20
+I074,Insert TNMG 120408,Inserts,50.42,Supplier B,21,10
+I075,Insert TNMG 120412,Inserts,4.01,Supplier C,19,20
+I076,Insert TNMG 160404,Inserts,85.34,Supplier D,11,50
+I077,Insert TNMG 160408,Inserts,53.53,Supplier E,14,5
+I078,Insert TNMG 160412,Inserts,64.52,Supplier F,10,5
+I079,Insert DNMG 120404,Inserts,63.33,Supplier G,7,10
+I080,Insert DNMG 120408,Inserts,73.48,Supplier H,17,25
+I081,Insert DNMG 120412,Inserts,87.19,Supplier A,10,5
+I082,Insert DNMG 160404,Inserts,5.48,Supplier B,21,10
+I083,Insert DNMG 160408,Inserts,36.50,Supplier C,7,20
+I084,Insert DNMG 160412,Inserts,77.17,Supplier D,10,50
+I085,Insert VNMG 120404,Inserts,90.62,Supplier E,21,10
+I086,Insert VNMG 120408,Inserts,49.90,Supplier F,15,10
+I087,Insert VNMG 120412,Inserts,89.05,Supplier G,20,10
+I088,Insert VNMG 160404,Inserts,6.18,Supplier H,8,5
+I089,Insert VNMG 160408,Inserts,94.29,Supplier A,10,20
+I090,Insert VNMG 160412,Inserts,71.62,Supplier B,7,50
+I091,Abrasive Disc 100 mm P40,Abrasives,85.09,Supplier C,19,50
+I092,Abrasive Disc 100 mm P60,Abrasives,31.38,Supplier D,6,20
+I093,Abrasive Disc 100 mm P80,Abrasives,63.53,Supplier E,5,25
+I094,Abrasive Disc 100 mm P120,Abrasives,10.79,Supplier F,11,10
+I095,Abrasive Disc 100 mm P180,Abrasives,26.41,Supplier G,17,25
+I096,Abrasive Disc 100 mm P240,Abrasives,24.41,Supplier H,5,50
+I097,Abrasive Disc 115 mm P40,Abrasives,79.29,Supplier A,5,5
+I098,Abrasive Disc 115 mm P60,Abrasives,18.67,Supplier B,20,5
+I099,Abrasive Disc 115 mm P80,Abrasives,83.33,Supplier C,11,20
+I100,Abrasive Disc 115 mm P120,Abrasives,30.86,Supplier D,5,5
+I101,Abrasive Disc 115 mm P180,Abrasives,92.38,Supplier E,21,25
+I102,Abrasive Disc 115 mm P240,Abrasives,15.38,Supplier F,13,20
+I103,Abrasive Disc 125 mm P40,Abrasives,23.36,Supplier G,20,5
+I104,Abrasive Disc 125 mm P60,Abrasives,65.02,Supplier H,9,5
+I105,Abrasive Disc 125 mm P80,Abrasives,49.09,Supplier A,21,5
+I106,Abrasive Disc 125 mm P120,Abrasives,56.04,Supplier B,20,25
+I107,Abrasive Disc 125 mm P180,Abrasives,76.78,Supplier C,12,5
+I108,Abrasive Disc 125 mm P240,Abrasives,70.73,Supplier D,5,25
+I109,Abrasive Disc 150 mm P40,Abrasives,13.51,Supplier E,19,5
+I110,Abrasive Disc 150 mm P60,Abrasives,38.97,Supplier F,14,50
+I111,Abrasive Disc 150 mm P80,Abrasives,47.44,Supplier G,21,10
+I112,Abrasive Disc 150 mm P120,Abrasives,90.87,Supplier H,13,25
+I113,Abrasive Disc 150 mm P180,Abrasives,88.01,Supplier A,13,10
+I114,Abrasive Disc 150 mm P240,Abrasives,53.63,Supplier B,13,5
+I115,Abrasive Disc 180 mm P40,Abrasives,11.85,Supplier C,7,25
+I116,Abrasive Disc 180 mm P60,Abrasives,40.98,Supplier D,17,5
+I117,Abrasive Disc 180 mm P80,Abrasives,57.43,Supplier E,5,50
+I118,Abrasive Disc 180 mm P120,Abrasives,76.81,Supplier F,8,50
+I119,Abrasive Disc 180 mm P180,Abrasives,74.98,Supplier G,12,20
+I120,Abrasive Disc 180 mm P240,Abrasives,12.15,Supplier H,19,5
+I121,Coolant Filter 25 mm 5 micron,Filters,76.10,Supplier A,9,50
+I122,Coolant Filter 25 mm 10 micron,Filters,51.36,Supplier B,12,10
+I123,Coolant Filter 25 mm 20 micron,Filters,82.70,Supplier C,18,25
+I124,Coolant Filter 25 mm 50 micron,Filters,40.37,Supplier D,17,25
+I125,Coolant Filter 25 mm 100 micron,Filters,41.61,Supplier E,7,10
+I126,Coolant Filter 40 mm 5 micron,Filters,82.68,Supplier F,6,25
+I127,Coolant Filter 40 mm 10 micron,Filters,25.05,Supplier G,9,20
+I128,Coolant Filter 40 mm 20 micron,Filters,71.38,Supplier H,9,10
+I129,Coolant Filter 40 mm 50 micron,Filters,11.79,Supplier A,19,50
+I130,Coolant Filter 40 mm 100 micron,Filters,57.28,Supplier B,19,5
+I131,Coolant Filter 50 mm 5 micron,Filters,78.69,Supplier C,11,5
+I132,Coolant Filter 50 mm 10 micron,Filters,15.38,Supplier D,10,10
+I133,Coolant Filter 50 mm 20 micron,Filters,17.39,Supplier E,20,50
+I134,Coolant Filter 50 mm 50 micron,Filters,16.29,Supplier F,7,10
+I135,Coolant Filter 50 mm 100 micron,Filters,3.97,Supplier G,12,5
+I136,Coolant Filter 63 mm 5 micron,Filters,18.24,Supplier H,17,5
+I137,Coolant Filter 63 mm 10 micron,Filters,56.98,Supplier A,19,5
+I138,Coolant Filter 63 mm 20 micron,Filters,38.61,Supplier B,13,25
+I139,Coolant Filter 63 mm 50 micron,Filters,48.92,Supplier C,19,10
+I140,Coolant Filter 63 mm 100 micron,Filters,81.16,Supplier D,17,50
+I141,Coolant Filter 75 mm 5 micron,Filters,18.88,Supplier E,14,5
+I142,Coolant Filter 75 mm 10 micron,Filters,25.19,Supplier F,20,10
+I143,Coolant Filter 75 mm 20 micron,Filters,40.71,Supplier G,15,20
+I144,Coolant Filter 75 mm 50 micron,Filters,36.75,Supplier H,9,5
+I145,Coolant Filter 75 mm 100 micron,Filters,11.46,Supplier A,20,20
+I146,Coolant Filter 100 mm 5 micron,Filters,6.83,Supplier B,6,50
+I147,Coolant Filter 100 mm 10 micron,Filters,11.22,Supplier C,11,50
+I148,Coolant Filter 100 mm 20 micron,Filters,85.95,Supplier D,19,50
+I149,Coolant Filter 100 mm 50 micron,Filters,76.59,Supplier E,9,50
+I150,Coolant Filter 100 mm 100 micron,Filters,61.75,Supplier F,14,25
