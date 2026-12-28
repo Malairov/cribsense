@@ -18,6 +18,7 @@
   </header>
   <main class="wrap">
     <p id="status" role="status" aria-live="polite">Loading snapshot…</p>
+    <h2 id="action-headline" class="action-headline"></h2>
     <section aria-labelledby="summary-title">
       <div class="section-heading"><h2 id="summary-title">Snapshot</h2><p id="as-of"></p></div>
       <div id="summary-cards" class="cards"></div>
@@ -26,7 +27,7 @@
       <div class="section-heading"><h2 id="risk-title">Shortage risk</h2><p id="risk-count"></p></div>
       <div class="filters">
         <label for="level-filter">Risk level</label>
-        <select id="level-filter"><option value="">All levels</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+        <select id="level-filter"><option value="action" selected>High and medium</option><option value="">All levels</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
         <label for="category-filter">Category</label>
         <select id="category-filter"><option value="">All categories</option></select>
       </div>
@@ -36,8 +37,8 @@
             <th scope="col"><button type="button" class="sort" data-sort="name">Item</button></th>
             <th scope="col"><button type="button" class="sort" data-sort="category">Category</button></th>
             <th scope="col"><button type="button" class="sort" data-sort="risk_level">Level</button></th>
-            <th scope="col"><button type="button" class="sort" data-sort="risk_score">Score</button></th>
-            <th scope="col"><button type="button" class="sort" data-sort="days_of_cover">Days of cover</button></th>
+            <th scope="col"><button type="button" class="sort" data-sort="risk_score">Shortage risk</button></th>
+            <th scope="col"><button type="button" class="sort" data-sort="worst_machine_days_of_cover">Worst machine cover (days)</button></th>
             <th scope="col"><button type="button" class="sort" data-sort="high_risk_machine_count">High-risk machines</button></th>
             <th scope="col">Reason</th>
           </tr></thead>

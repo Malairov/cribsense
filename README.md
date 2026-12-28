@@ -20,7 +20,7 @@ The generator uses seed 42 and a fixed **as-of date of 2026-12-28**. It writes `
 
 - Healthy items hold at least their machine reorder point plus 14 days of average usage. Their initial stock draw can raise that amount.
 - For 22 medium-risk items, each machine holds the smallest whole-unit stock that is no longer high risk. The selected items also have pooled stock at or below their reorder point.
-- For 12 high-risk items, the machine with the highest zero-stock shortage chance becomes the weak machine. Four of these items get a donor machine with enough usage-derived excess stock for a rebalance; the other eight demonstrate supplier orders.
+- For 12 high-risk items, the machine with the highest zero-stock shortage chance becomes the weak machine. A separate seed-42 draw chooses six eligible weak machines to hold 1–3 units; each chosen quantity is checked to remain high risk. The other six hold zero. Four high-risk items get a donor machine with enough usage-derived excess stock for a rebalance; the other eight demonstrate supplier orders.
 - Eighteen seeded items have open orders. Three are selected from medium-risk items, with quantities due within lead time that move inventory position above the pooled reorder point and remove a supplier recommendation. The other 15 have routine lot-sized quantities and seeded arrival dates.
 
 ## Run the tests

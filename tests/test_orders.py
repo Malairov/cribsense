@@ -85,7 +85,7 @@ def test_fallback_order_when_no_machine_has_excess() -> None:
     assert plan.rebalance_lines == []
     assert len(plan.order_lines) == 1
     assert plan.order_lines[0].qty == details.min_order_qty
-    assert "no machine has transferable stock" in plan.order_lines[0].reason
+    assert "No other machine has spare stock to transfer" in plan.order_lines[0].reason
 
 
 def test_rebalance_preserves_source_reorder_point() -> None:

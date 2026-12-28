@@ -8,7 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from core.constants import AS_OF_DATE
-from core.replenishment import ItemResult, PairResult, calculate_from_csv, read_rows
+from core.replenishment import ItemResult, PairResult, calculate_from_csv, count_phrase, read_rows
 
 REVIEW_DAYS = 14
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,8 +116,9 @@ def rebalance_item(item: ItemResult, pairs: list[PairResult]) -> tuple[list[Reba
                 to_machine=destination.machine_id,
                 qty=moved,
                 reason=(
-                    f"Machine {destination.machine_id} is at high risk while {machine_id} holds "
-                    f"{available} units above its target; move {moved} units"
+                    f"Move {count_phrase(moved, 'unit')} from machine {machine_id} to machine {destination.machine_id}. "
+                    f"Machine {destination.machine_id} is at high risk; machine {machine_id} has "
+                    f"{count_phrase(available, 'unit')} available to transfer while keeping its target stock."
                 ),
             ))
         unmet += needed
@@ -133,13 +134,15 @@ def make_order_line(
     extra_reason: str = "",
 ) -> OrderLine:
     relation = "at or below" if inventory_position <= item.reorder_point else "above"
+    machine_count = f"{item.high_risk_machine_count} {'machine is' if item.high_risk_machine_count == 1 else 'machines are'}"
+    due_count = f"{count_phrase(on_order_due, 'unit')} {'is' if on_order_due == 1 else 'are'}"
     reason = (
-        f"Inventory position {inventory_position} is {relation} reorder point {item.reorder_point:.1f}; "
-        f"{item.high_risk_machine_count} machines at high risk; "
-        f"{on_order_due} units already on order"
+        f"Stock plus orders due soon: {count_phrase(inventory_position, 'unit')}, {relation} the restock threshold "
+        f"of {count_phrase(math.ceil(item.reorder_point), 'unit')}. {machine_count} at high risk. "
+        f"{due_count} due from existing orders."
     )
     if extra_reason:
-        reason += f"; {extra_reason}"
+        reason += f" {extra_reason}"
     return OrderLine(
         supplier=details.supplier,
         item_id=item.item_id,
@@ -181,10 +184,10 @@ def recommend(
                 continue
             if not moves:
                 qty = details.min_order_qty
-                extra = "no machine has transferable stock above its review-period target; order one minimum lot"
+                extra = "No other machine has spare stock to transfer; order the supplier's minimum quantity."
             else:
                 qty = round_to_lot(unmet, details.min_order_qty)
-                extra = f"rebalance covers only part of the need; order {qty} units for the remaining high-risk demand"
+                extra = f"Transfers cover only part of the need; order {count_phrase(qty, 'unit')} for the remaining demand."
         else:
             qty = round_to_lot(order_up_to - position, details.min_order_qty)
             extra = ""

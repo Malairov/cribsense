@@ -15,6 +15,10 @@ function money(value) {
   return new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" }).format(Number(value));
 }
 
+function countLabel(value, singular, plural) {
+  return `${value} ${value === 1 ? singular : plural}`;
+}
+
 async function getJson(path) {
   const response = await fetch(`${API_BASE_URL}${path}`);
   if (!response.ok) throw new Error(`API request failed (${response.status})`);
@@ -22,6 +26,7 @@ async function getJson(path) {
 }
 
 function renderSummary(summary) {
+  byId("action-headline").textContent = `${countLabel(summary.action_item_count, "item", "items")} ${summary.action_item_count === 1 ? "needs" : "need"} action today: ${countLabel(summary.order_line_count, "supplier order", "supplier orders")}, ${countLabel(summary.rebalance_move_count, "transfer", "transfers")}`;
   byId("as-of").textContent = `As of ${summary.as_of_date}`;
   const cards = [
     ["High risk", summary.risk_counts.high],
@@ -48,7 +53,10 @@ function sortValue(item, key) {
 function renderRisk() {
   const level = byId("level-filter").value;
   const category = byId("category-filter").value;
-  const filtered = state.items.filter((item) => (!level || item.risk_level === level) && (!category || item.category === category));
+  const filtered = state.items.filter((item) =>
+    (level === "action" ? item.risk_level !== "low" : !level || item.risk_level === level)
+    && (!category || item.category === category)
+  );
   filtered.sort((a, b) => {
     const first = sortValue(a, state.sortKey);
     const second = sortValue(b, state.sortKey);
@@ -60,8 +68,17 @@ function renderRisk() {
   body.replaceChildren();
   for (const item of filtered) {
     const row = element("tr");
-    const values = [item.name, item.category, item.risk_level, `${item.risk_score.toFixed(1)}%`, item.days_of_cover === null ? "—" : item.days_of_cover.toFixed(1), item.high_risk_machine_count, item.reason];
-    for (const value of values) row.append(element("td", value));
+    const values = [item.name, item.category, item.risk_level, `${Math.round(item.risk_score)}%`, item.worst_machine_days_of_cover === null ? "—" : item.worst_machine_days_of_cover.toFixed(1), item.high_risk_machine_count, item.reason];
+    for (const [index, value] of values.entries()) {
+      const cell = element("td");
+      if (index === 2) {
+        const label = item.risk_level[0].toUpperCase() + item.risk_level.slice(1);
+        cell.append(element("span", label, `badge badge-${item.risk_level}`));
+      } else {
+        cell.textContent = String(value);
+      }
+      row.append(cell);
+    }
     body.append(row);
   }
   for (const button of document.querySelectorAll(".sort")) {

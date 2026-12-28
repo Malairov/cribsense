@@ -169,6 +169,33 @@ def calibrated_stock(
     scenarios: ScenarioSelection,
 ) -> dict[tuple[int, str], int]:
     """Set healthy, medium, supplier-shortage, and rebalance stock patterns."""
+    weak_pairs = {
+        index: max(
+            histories[index],
+            key=lambda pair: calculate_metrics(pair[1], 0, lead_times[index]).risk_score,
+        )
+        for index in sorted(scenarios.high_risk)
+    }
+    positive_options = {
+        index: [
+            qty for qty in (1, 2, 3)
+            if calculate_metrics(history, qty, lead_times[index]).risk_level == "high"
+        ]
+        for index, (_, history) in weak_pairs.items()
+    }
+    eligible = sorted(index for index, options in positive_options.items() if options)
+    positive_count = len(scenarios.high_risk) // 2
+    if len(eligible) < positive_count:
+        raise ValueError("Not enough high-risk weak machines can hold positive stock")
+    weak_stock_rng = np.random.default_rng(SEED)
+    positive_items = {
+        int(index) for index in weak_stock_rng.choice(eligible, size=positive_count, replace=False)
+    }
+    weak_stock = {
+        index: int(weak_stock_rng.choice(positive_options[index])) if index in positive_items else 0
+        for index in sorted(scenarios.high_risk)
+    }
+
     result: dict[tuple[int, str], int] = {}
     for index, pairs in sorted(histories.items()):
         lead_time = lead_times[index]
@@ -186,15 +213,12 @@ def calibrated_stock(
             }
 
         if index in scenarios.high_risk:
-            weak_machine, weak_history = max(
-                pairs,
-                key=lambda pair: calculate_metrics(pair[1], 0, lead_time).risk_score,
-            )
-            stock[weak_machine] = 0  # Seed-selected weak machine creates item-level high risk.
+            weak_machine, weak_history = weak_pairs[index]
+            stock[weak_machine] = weak_stock[index]
             if index in scenarios.rebalance:
                 # Other machines are kept at target; one donor holds the needed excess.
                 stock = {machine_id: review_target(history, lead_time) for machine_id, history in pairs}
-                stock[weak_machine] = 0
+                stock[weak_machine] = weak_stock[index]
                 donor_machine, donor_history = max(
                     (pair for pair in pairs if pair[0] != weak_machine),
                     key=lambda pair: calculate_metrics(pair[1], 0, lead_time).average_daily_usage,

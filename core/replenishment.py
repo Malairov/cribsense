@@ -17,6 +17,11 @@ LOW_RISK_MAX = 20.0
 MEDIUM_RISK_MAX = 60.0
 
 
+def count_phrase(value: int, unit: str) -> str:
+    """Spell a whole-number quantity with the right singular or plural noun."""
+    return f"{value} {unit if value == 1 else unit + 's'}"
+
+
 @dataclass(frozen=True)
 class Metrics:
     stock: int
@@ -80,17 +85,20 @@ def calculate_metrics(daily_usage: Sequence[int | float], stock: int, lead_time_
     else:
         risk_level = "high"
 
-    if mean_daily == 0:
-        reason = f"No usage observed in {history_days} days; supplier lead time is {lead_time_days} days"
+    delivery_time = count_phrase(lead_time_days, "day")
+    if stock == 0:
+        reason = f"Out of stock. Delivery takes {delivery_time}."
+    elif mean_daily == 0:
+        reason = f"No usage was recorded over the last {count_phrase(history_days, 'day')}. Delivery takes {delivery_time}."
     else:
         reason = (
-            f"Stock covers {days_of_cover:.1f} days; supplier lead time is {lead_time_days} days; "
-            f"shortage chance before delivery is {risk_score:.1f}%"
+            f"Current stock may last {days_of_cover:.1f} days. Delivery takes {delivery_time}. "
+            f"Estimated chance of running out before delivery: {math.floor(risk_score + 0.5)}%."
         )
     if stock < reorder_point:
-        reason += "; stock is below the reorder point"
+        reason += f" Stock is below the restock threshold of {count_phrase(math.ceil(reorder_point), 'unit')}."
     if history_days < HISTORY_DAYS:
-        reason += f"; based on only {history_days} days of history"
+        reason += f" This estimate uses only {count_phrase(history_days, 'day')} of usage history."
     return Metrics(
         stock=stock,
         average_daily_usage=mean_daily,
@@ -151,7 +159,10 @@ def calculate_from_csv(data_dir: Path, as_of_date: date = AS_OF_DATE) -> tuple[l
         history_days = min(HISTORY_DAYS, (as_of_date - first).days + 1) if first else 0
         recent = recent_by_pair[(item_id, machine_id)]
         metrics = calculate_metrics(recent[-history_days:] if history_days else [], stock, lead_times[item_id])
-        pair_result = PairResult(**asdict(metrics), item_id=item_id, machine_id=machine_id)
+        fields = asdict(metrics)
+        if stock == 0:
+            fields["reason"] = fields["reason"].replace("Out of stock.", f"Machine {machine_id} is out of stock.", 1)
+        pair_result = PairResult(**fields, item_id=item_id, machine_id=machine_id)
         pair_results.append(pair_result)
         pairs_by_item.setdefault(item_id, []).append(pair_result)
         stock_by_item[item_id] = stock_by_item.get(item_id, 0) + stock
@@ -173,10 +184,19 @@ def calculate_from_csv(data_dir: Path, as_of_date: date = AS_OF_DATE) -> tuple[l
         fields = asdict(metrics)
         fields["risk_score"] = worst_pair.risk_score
         fields["risk_level"] = worst_pair.risk_level
+        delivery_time = count_phrase(lead_times[item_id], "day")
+        high_risk_machines = f"{high_count} {'machine is' if high_count == 1 else 'machines are'} at high risk."
+        machine_status = (
+            f"Machine {worst_pair.machine_id} is out of stock. Next delivery takes {delivery_time}."
+            if worst_pair.stock == 0 else
+            f"Machine {worst_pair.machine_id} has a {math.floor(worst_pair.risk_score + 0.5)}% chance of running out "
+            f"before the next delivery (lead time {delivery_time})."
+        )
         fields["reason"] = (
-            f"Total stock is {stock}; pooled reorder point is {metrics.reorder_point:.1f}; "
-            f"worst shortage risk is {worst_pair.risk_score:.1f}% at machine {worst_pair.machine_id}; "
-            f"{high_count} machines at high risk"
+            f"{machine_status} "
+            f"Total stock across machines: {count_phrase(stock, 'unit')}. "
+            f"Restock threshold across machines: {count_phrase(math.ceil(metrics.reorder_point), 'unit')}. "
+            f"{high_risk_machines}"
         )
         item_results.append(ItemResult(
             **fields,

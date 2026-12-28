@@ -43,7 +43,16 @@ def test_stock_below_reorder_point() -> None:
     result = calculate_metrics([1] * HISTORY_DAYS, stock=4, lead_time_days=10)
     assert result.below_reorder_point
     assert result.reorder_point == 10
-    assert "below the reorder point" in result.reason
+    assert "below the restock threshold" in result.reason
+
+
+def test_reason_rounds_display_without_rounding_calculation() -> None:
+    result = calculate_metrics([0] * 55 + [4], stock=1, lead_time_days=9)
+    assert result.reorder_point == pytest.approx(3.2568344956481394)
+    assert result.risk_score == 41.1
+    assert "restock threshold of 4 units" in result.reason
+    assert "41%" in result.reason
+    assert "41.1%" not in result.reason
 
 
 def test_spiky_usage_adds_safety_stock() -> None:
@@ -94,6 +103,19 @@ def test_rollups_and_every_reason(generated_data: Path) -> None:
     pairs, items = calculate_from_csv(generated_data)
     assert len(pairs) == 20 * 36
     assert len(items) == 150
+    high_pairs = [pair for pair in pairs if pair.risk_level == "high"]
+    assert len(high_pairs) == 12
+    assert sum(pair.stock == 0 for pair in high_pairs) == 6
+    assert sum(1 <= pair.stock <= 3 for pair in high_pairs) == 6
+    assert all(
+        pair.reason.startswith(f"Machine {pair.machine_id} is out of stock.")
+        and "chance of running out" not in pair.reason
+        for pair in high_pairs if pair.stock == 0
+    )
+    items_by_id = {item.item_id: item for item in items}
+    for pair in high_pairs:
+        if pair.stock == 0:
+            assert items_by_id[pair.item_id].reason.startswith(f"Machine {pair.machine_id} is out of stock.")
     assert all(result.reason.strip() for result in [*pairs, *items])
     assert all(result.history_days == HISTORY_DAYS for result in [*pairs, *items])
     for item in items:

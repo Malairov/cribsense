@@ -66,7 +66,12 @@ def snapshot_for(request: Request) -> Snapshot:
 
 
 def item_view(item: ItemResult, snapshot: Snapshot) -> dict:
-    return {**asdict(item), **snapshot.catalog[item.item_id]}
+    worst_machine = max(snapshot.pairs_by_item[item.item_id], key=lambda pair: pair.risk_score)
+    return {
+        **asdict(item),
+        **snapshot.catalog[item.item_id],
+        "worst_machine_days_of_cover": worst_machine.days_of_cover,
+    }
 
 
 def money(value: Decimal) -> str:
@@ -82,9 +87,12 @@ def health() -> dict:
 def summary(request: Request) -> dict:
     snapshot = snapshot_for(request)
     counts = Counter(item.risk_level for item in snapshot.items)
+    action_items = {line.item_id for line in snapshot.plan.order_lines}
+    action_items.update(move.item_id for move in snapshot.plan.rebalance_lines)
     return {
         "as_of_date": AS_OF_DATE.isoformat(),
         "risk_counts": {level: counts[level] for level in ("low", "medium", "high")},
+        "action_item_count": len(action_items),
         "order_line_count": len(snapshot.plan.order_lines),
         "total_order_cost": money(sum((line.line_cost for line in snapshot.plan.order_lines), Decimal(0))),
         "rebalance_move_count": len(snapshot.plan.rebalance_lines),
