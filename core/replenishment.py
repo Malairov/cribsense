@@ -12,7 +12,7 @@ from core.constants import AS_OF_DATE
 
 HISTORY_DAYS = 56
 RISK_HORIZON_DAYS = 30
-SAFETY_Z_SCORE = 1.65
+SERVICE_LEVEL = 0.95
 LOW_RISK_MAX = 20.0
 MEDIUM_RISK_MAX = 60.0
 
@@ -41,6 +41,7 @@ class PairResult(Metrics):
 class ItemResult(Metrics):
     item_id: str
     total_usage: int
+    high_risk_machine_count: int
 
 
 def shortage_probability(stock: int, mean_daily: float, std_daily: float, days: int) -> float:
@@ -52,6 +53,13 @@ def shortage_probability(stock: int, mean_daily: float, std_daily: float, days: 
     return 1.0 - NormalDist(mu=mean_demand, sigma=std_demand).cdf(stock)
 
 
+def safety_z_score() -> float:
+    """Return the exact normal quantile for the configured service level."""
+    if not 0 < SERVICE_LEVEL < 1:
+        raise ValueError("SERVICE_LEVEL must be between zero and one")
+    return NormalDist().inv_cdf(SERVICE_LEVEL)
+
+
 def calculate_metrics(daily_usage: Sequence[int | float], stock: int, lead_time_days: int) -> Metrics:
     """Analyze the available history, capped at its most recent eight weeks."""
     if stock < 0 or lead_time_days < 1 or any(qty < 0 for qty in daily_usage):
@@ -60,7 +68,7 @@ def calculate_metrics(daily_usage: Sequence[int | float], stock: int, lead_time_
     history_days = len(history)
     mean_daily = fmean(history) if history else 0.0
     std_daily = pstdev(history) if history_days > 1 else 0.0
-    safety_stock = SAFETY_Z_SCORE * std_daily * math.sqrt(lead_time_days)
+    safety_stock = safety_z_score() * std_daily * math.sqrt(lead_time_days)
     reorder_point = mean_daily * lead_time_days + safety_stock
     days_of_cover = stock / mean_daily if mean_daily > 0 else None
     horizon = min(lead_time_days, RISK_HORIZON_DAYS)
@@ -134,6 +142,7 @@ def calculate_from_csv(data_dir: Path, as_of_date: date = AS_OF_DATE) -> tuple[l
                 recent_by_pair[pair][(day - cutoff).days] += qty
 
     pair_results: list[PairResult] = []
+    pairs_by_item: dict[str, list[PairResult]] = {}
     recent_by_item: dict[str, list[int]] = {}
     first_by_item: dict[str, date] = {}
     stock_by_item: dict[str, int] = {}
@@ -142,7 +151,9 @@ def calculate_from_csv(data_dir: Path, as_of_date: date = AS_OF_DATE) -> tuple[l
         history_days = min(HISTORY_DAYS, (as_of_date - first).days + 1) if first else 0
         recent = recent_by_pair[(item_id, machine_id)]
         metrics = calculate_metrics(recent[-history_days:] if history_days else [], stock, lead_times[item_id])
-        pair_results.append(PairResult(**asdict(metrics), item_id=item_id, machine_id=machine_id))
+        pair_result = PairResult(**asdict(metrics), item_id=item_id, machine_id=machine_id)
+        pair_results.append(pair_result)
+        pairs_by_item.setdefault(item_id, []).append(pair_result)
         stock_by_item[item_id] = stock_by_item.get(item_id, 0) + stock
         item_recent = recent_by_item.setdefault(item_id, [0] * HISTORY_DAYS)
         for index, qty in enumerate(recent):
@@ -156,7 +167,23 @@ def calculate_from_csv(data_dir: Path, as_of_date: date = AS_OF_DATE) -> tuple[l
         history_days = min(HISTORY_DAYS, (as_of_date - first).days + 1) if first else 0
         recent = recent_by_item[item_id]
         metrics = calculate_metrics(recent[-history_days:] if history_days else [], stock, lead_times[item_id])
-        item_results.append(ItemResult(**asdict(metrics), item_id=item_id, total_usage=total_by_item.get(item_id, 0)))
+        item_pairs = pairs_by_item[item_id]
+        worst_pair = max(item_pairs, key=lambda pair: pair.risk_score)
+        high_count = sum(pair.risk_level == "high" for pair in item_pairs)
+        fields = asdict(metrics)
+        fields["risk_score"] = worst_pair.risk_score
+        fields["risk_level"] = worst_pair.risk_level
+        fields["reason"] = (
+            f"Total stock is {stock}; pooled reorder point is {metrics.reorder_point:.1f}; "
+            f"worst shortage risk is {worst_pair.risk_score:.1f}% at machine {worst_pair.machine_id}; "
+            f"{high_count} machines at high risk"
+        )
+        item_results.append(ItemResult(
+            **fields,
+            item_id=item_id,
+            total_usage=total_by_item.get(item_id, 0),
+            high_risk_machine_count=high_count,
+        ))
     return pair_results, item_results
 
 

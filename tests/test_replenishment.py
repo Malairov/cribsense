@@ -3,6 +3,7 @@
 import hashlib
 import math
 from pathlib import Path
+from statistics import NormalDist, pstdev
 
 import pytest
 
@@ -54,6 +55,17 @@ def test_spiky_usage_adds_safety_stock() -> None:
     assert spiky.risk_score > steady.risk_score
 
 
+def test_service_level_sets_exact_safety_stock(monkeypatch: pytest.MonkeyPatch) -> None:
+    history = [0] * 49 + [8] * 7
+    baseline = calculate_metrics(history, stock=20, lead_time_days=10)
+    daily_std = pstdev(history)
+    assert baseline.safety_stock == pytest.approx(NormalDist().inv_cdf(0.95) * daily_std * math.sqrt(10))
+    monkeypatch.setattr("core.replenishment.SERVICE_LEVEL", 0.99)
+    higher_service = calculate_metrics(history, stock=20, lead_time_days=10)
+    assert higher_service.safety_stock > baseline.safety_stock
+    assert higher_service.safety_stock == pytest.approx(NormalDist().inv_cdf(0.99) * daily_std * math.sqrt(10))
+
+
 def file_hash(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -70,7 +82,7 @@ def generated_data(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def test_generator_is_deterministic_and_small(generated_data: Path) -> None:
-    names = ("items.csv", "machines.csv", "stock.csv", "usage_daily.csv")
+    names = ("items.csv", "machines.csv", "stock.csv", "usage_daily.csv", "open_orders.csv")
     before = {name: file_hash(generated_data / name) for name in names}
     total_size = sum((generated_data / name).stat().st_size for name in names)
     assert total_size < 10_000_000
@@ -88,5 +100,7 @@ def test_rollups_and_every_reason(generated_data: Path) -> None:
         matching_pairs = [pair for pair in pairs if pair.item_id == item.item_id]
         assert item.stock == sum(pair.stock for pair in matching_pairs)
         assert item.total_usage >= 0
-        assert item.risk_level in {"low", "medium", "high"}
+        assert item.risk_score == max(pair.risk_score for pair in matching_pairs)
+        assert item.risk_level == max(matching_pairs, key=lambda pair: pair.risk_score).risk_level
+        assert item.high_risk_machine_count == sum(pair.risk_level == "high" for pair in matching_pairs)
         assert math.isfinite(item.reorder_point)
