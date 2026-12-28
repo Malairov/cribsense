@@ -1,6 +1,6 @@
 # CribSense
 
-CribSense is a public portfolio demo of consignment replenishment decisions. All items, suppliers, machines, buildings, and usage data are synthetic. This step covers shortage risk only; `api/` is an empty placeholder.
+CribSense is a public portfolio demo of consignment replenishment decisions. All items, suppliers, machines, buildings, and usage data are synthetic. The local read-only API and web page show shortage risk and recommended actions.
 
 Requires Python 3.11+. From the repository root:
 
@@ -32,6 +32,34 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pytest -q
 ```
+
+## Run the local API and web page
+
+In PowerShell, from the repository root, install dependencies and generate the fixed demo data if it is not already present:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m data_gen.generate
+```
+
+Start the API in one PowerShell window from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --host localhost --port 8000
+```
+
+Start the static page in another PowerShell window from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m http.server 5500 --directory web --bind localhost
+```
+
+Open `http://localhost:5500` in a browser. The default allowed CORS origin is that address. To use a different local page origin, set `CORS_ORIGINS` before starting the API, for example `$env:CORS_ORIGINS = 'http://localhost:5500,http://localhost:5501'`. The browser API URL is the single `API_BASE_URL` value in `web/app.js`.
+
+The API reads the generated CSVs and calculates results once at startup. Restart it after regenerating data. Endpoints are `GET /api/health`, `/api/summary`, `/api/risk`, `/api/items/{item_id}`, `/api/orders`, and `/api/rebalance`. `/api/risk` accepts `level`, `category`, and `limit` (default 50, maximum 200). Invalid input returns 400; an unknown well-formed item ID returns 404.
+
+`api/function_app.py` and `api/host.json` provide the Azure Functions Python v2 entry point for later packaging with `core/` and `data/`. For Static Web Apps deployment, set `API_BASE_URL` and the API origin in `web/staticwebapp.config.json` to the deployed API address. The local `http.server` serves files without applying Static Web Apps security headers.
 
 ## Replenishment logic
 
